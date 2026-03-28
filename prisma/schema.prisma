@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id          Int     @id @default(autoincrement())
+  name        String  @unique
+  description String?
+
+  users       User[]
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+  name        String
+  email       String   @unique
+  phone       String   @unique
+  password    String
+  address     String?
+
+  roleId      Int
+  role        Role     @relation(fields: [roleId], references: [id])
+
+  otpCode     String?
+  otpExpiry   DateTime?
+  otpAttempts Int      @default(0)
+
+  isActive    Boolean  @default(true)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+
+model Service {
+  id          Int      @id @default(autoincrement())
+  serviceName String
+  icon        String?
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+}
